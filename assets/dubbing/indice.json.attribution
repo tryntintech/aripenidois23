@@ -1,0 +1,7 @@
+asset:        indice.json
+title:        Voice index from the "Quem está dublando?" identifier (192-d speaker embeddings)
+author:       tryntintech (repository owner)
+source:       exported from the owner's identifier; each vector is the mean ECAPA-TDNN embedding of voice demos linked from the Dublagem Wiki (dublagem.fandom.com)
+license:      MIT OR Apache-2.0 (the numbers); the demo audio itself is not included
+added:        2026-12-20 by Claude (agent) for tryntintech
+notes:        Holds names, work lists and embedding vectors only; no audio. Merged at run time with the other dubbing\*.json files.

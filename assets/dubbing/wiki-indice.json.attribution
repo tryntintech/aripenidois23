@@ -1,0 +1,7 @@
+asset:        wiki-indice.json
+title:        Voice index built from the Dublagem Wiki demos (192-d speaker embeddings)
+author:       FilmCraft dubbing contributors, generated with `dubbing.buildIndex`
+source:       voice demos of Categoria:Dubladores on dublagem.fandom.com, embedded with speechbrain/spkrec-ecapa-voxceleb (Apache-2.0)
+license:      MIT OR Apache-2.0 (the numbers); the demo audio itself is not included
+added:        2026-12-20 by Claude (agent) for tryntintech
+notes:        Regenerate with `filmcraft-cli run` on {"id":"dubbing.buildIndex","params":{"wait":true}}; `semFala` lists actors whose demos had no usable speech.

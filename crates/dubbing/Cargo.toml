@@ -1,0 +1,42 @@
+[package]
+name = "filmcraft-dubbing"
+description = "FilmCraft dubbing credits: reads a Brazilian dubbing wiki page (MediaWiki) into its dubs, studios, directors and cast, and the voice-actor identifier's matching"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Fetching pages over HTTPS (pure-Rust TLS: rustls + RustCrypto, OS certificate verification).
+net = ["dep:ureq", "dep:rustls", "dep:rustls-rustcrypto"]
+# The speaker model (ECAPA-TDNN) on candle, CPU, for naming the voices of a track.
+voice = ["dep:candle-core", "dep:candle-nn", "dep:symphonia"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+scraper = { version = "0.29", default-features = false }
+regex = { version = "1.13", default-features = false, features = ["std", "unicode-perl", "unicode-case"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "platform-verifier"], optional = true }
+rustls = { version = "0.23", default-features = false, optional = true }
+rustls-rustcrypto = { version = "0.0.2-alpha", optional = true }
+candle-core = { version = "0.11.1", optional = true }
+candle-nn = { version = "0.11.1", optional = true }
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3", "ogg", "vorbis", "wav", "pcm", "flac"], optional = true }
+
+[[example]]
+name = "voices"
+required-features = ["voice"]
+
+[[example]]
+name = "wiki_index"
+required-features = ["net", "voice"]
+
+[[example]]
+name = "credits"
+required-features = ["net"]

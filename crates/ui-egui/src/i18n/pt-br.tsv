@@ -3774,3 +3774,75 @@
 	Update from the Wiki	Atualizar pela Wiki
 	The voice index lists the known voice actors: update it from the Dublagem Wiki's demos (the first time takes a while and goes on in the background), or import the identifier's indice.json.	A base de vozes lista os dubladores conhecidos: atualize pelas demos da Dublagem Wiki (a primeira vez demora e segue em segundo plano) ou importe o indice.json do identificador.
 	Updating the voice index from the wiki; you can keep editing.	Atualizando a base de vozes pela Wiki; você pode continuar editando.
+	Stickers	Adesivos
+	Sticker – Smile	Adesivo – Sorriso
+	Sticker – Laughing	Adesivo – Gargalhada
+	Sticker – Wink	Adesivo – Piscadinha
+	Sticker – In Love	Adesivo – Apaixonado
+	Sticker – Surprised	Adesivo – Surpreso
+	Sticker – Heart	Adesivo – Coração
+	Sticker – Two Hearts	Adesivo – Dois corações
+	Sticker – Heart Outline	Adesivo – Contorno de coração
+	Sticker – Pow!	Adesivo – Pow!
+	Sticker – Speech Bubble	Adesivo – Balão de fala
+	Sticker – Thought Bubble	Adesivo – Balão de pensamento
+	Sticker – Lightning	Adesivo – Raio
+	Sticker – Arrow	Adesivo – Seta
+	Sticker – Curved Arrow	Adesivo – Seta curva
+	Sticker – Check Mark	Adesivo – Certo
+	Sticker – Cross	Adesivo – Errado
+	Sticker – Highlight Ring	Adesivo – Círculo de destaque
+	Sticker – Exclamation	Adesivo – Exclamação
+	Sticker – Question	Adesivo – Pergunta
+	Sticker – Star	Adesivo – Estrela
+	Sticker – Sparkles	Adesivo – Brilhos
+	Sticker – Music Note	Adesivo – Nota musical
+	Sticker – Subscribe Button	Adesivo – Botão de inscrição
+	Sticker – Bell	Adesivo – Sininho
+	A round yellow face with a wide smile that pops in.	Um rosto amarelo redondo com um sorriso largo que surge saltando.
+	A face laughing so hard its eyes close, with two blue tears; it rocks as it laughs.	Um rosto rindo tanto que fecha os olhos, com duas lágrimas azuis; balança enquanto ri.
+	A smiling face with a wink.	Um rosto sorridente piscando.
+	A smiling face with hearts for eyes that beats.	Um rosto sorridente com corações nos olhos, pulsando.
+	A face with raised eyes and a round open mouth.	Um rosto de olhos arregalados e boca aberta.
+	A red heart with a soft highlight that beats.	Um coração vermelho com brilho suave, pulsando.
+	A big heart and a small one, floating.	Um coração grande e um pequeno, flutuando.
+	The outline of a heart, for circling something you love.	O contorno de um coração, para marcar algo que você ama.
+	A comic burst with a word in the middle; edit the word.	Uma explosão de quadrinhos com uma palavra no meio; edite a palavra.
+	A white speech bubble with a tail; edit what it says.	Um balão de fala branco com rabinho; edite o que ele diz.
+	A cloud-shaped thought bubble trailing small circles; edit the thought.	Um balão de pensamento em forma de nuvem com bolinhas; edite o pensamento.
+	A lightning bolt with a dark outline.	Um raio com contorno escuro.
+	A thick arrow that keeps nudging to the right; rotate it to point anywhere.	Uma seta grossa que fica empurrando para a direita; gire para apontar para onde quiser.
+	An arrow that swings round in an arc.	Uma seta que faz uma curva em arco.
+	A green tick in a circle.	Um sinal de certo verde num círculo.
+	A red cross in a circle.	Um X vermelho num círculo.
+	A hand-drawn-looking ring to circle something on screen.	Um círculo com cara de feito à mão para destacar algo na tela.
+	A red badge with an exclamation mark.	Um selo vermelho com ponto de exclamação.
+	A blue badge with a question mark.	Um selo azul com ponto de interrogação.
+	A gold star that twinkles.	Uma estrela dourada que cintila.
+	Three four-pointed sparkles that twinkle.	Três brilhos de quatro pontas que cintilam.
+	A pair of joined music notes that bob to the beat.	Duas notas musicais unidas que balançam no ritmo.
+	A red button that asks viewers to subscribe; edit its words.	Um botão vermelho que pede para o público se inscrever; edite o texto.
+	A notification bell that rings.	Um sininho de notificação que toca.
+	Arrow Color	Cor da seta
+	Badge Color	Cor do selo
+	Bell Color	Cor do sino
+	Big Heart Color	Cor do coração grande
+	Big Sparkle Color	Cor do brilho grande
+	Bolt Color	Cor do raio
+	Bubble Color	Cor do balão
+	Burst Color	Cor da explosão
+	Button Color	Cor do botão
+	Circle Color	Cor do círculo
+	Cloud Color	Cor da nuvem
+	Face Color	Cor do rosto
+	Heart Color	Cor do coração
+	Left Head Color	Cor da nota esquerda
+	Line Color	Cor da linha
+	Right Head Color	Cor da nota direita
+	Ring Color	Cor do círculo
+	Small Heart Color	Cor do coração pequeno
+	Star Color	Cor da estrela
+	Stems Color	Cor das hastes
+	Word	Palavra
+	Word Color	Cor da palavra
+	Words	Texto

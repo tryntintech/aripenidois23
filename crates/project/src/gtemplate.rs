@@ -46,6 +46,8 @@ use crate::graphic::{self, new_shape_layer, new_text_layer};
 use crate::graphic_design::{GraphicMeta, LayerExtra, Pin, PinTarget, Roll, RollMode};
 use crate::keyframe::{Param, ParamValue};
 
+mod stickers;
+
 pub const TEMPLATE_FORMAT: &str = "filmcraft.graphicsTemplate";
 pub const TEMPLATE_VERSION: u32 = 1;
 pub const TEMPLATE_EXTENSION: &str = "fcgt";
@@ -484,7 +486,7 @@ fn builtin(
 }
 
 /// The built-in templates: original FilmCraft designs (lower thirds, titles, end credits,
-/// callouts, a ticker), defined here in code. Designed at 1920×1080 with the bundled Inter font.
+/// callouts, a ticker, and the animated stickers of [`stickers`]), defined here in code. Designed at 1920×1080 with the bundled Inter font.
 pub fn builtin_templates() -> Vec<GraphicsTemplate> {
     let mut v = Vec::new();
 
@@ -730,6 +732,7 @@ pub fn builtin_templates() -> Vec<GraphicsTemplate> {
         t.graphic.roll = Roll { mode: RollMode::CrawlLeft, start_off_screen: true, end_off_screen: true, ..Default::default() };
         v.push(t);
     }
+    v.extend(stickers::templates());
     v
 }
 
@@ -755,7 +758,7 @@ mod tests {
         let mut ids: Vec<&str> = all.iter().map(|t| t.id.as_str()).collect();
         ids.dedup();
         assert_eq!(ids.len(), all.len());
-        for cat in ["Lower Thirds", "Titles", "End Credits", "Callouts"] {
+        for cat in ["Lower Thirds", "Titles", "End Credits", "Callouts", "Stickers"] {
             assert!(all.iter().any(|t| t.category == cat), "{cat}");
         }
         for t in all {

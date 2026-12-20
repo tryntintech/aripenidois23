@@ -60,7 +60,13 @@ fn reflect(x: &Tensor, pad: usize) -> Result<Tensor> {
     let idx: Vec<u32> = (0..t + 2 * pad)
         .map(|i| {
             let j = i as isize - pad as isize;
-            let j = if j < 0 { -j } else if j >= t as isize { 2 * (t as isize - 1) - j } else { j };
+            let j = if j < 0 {
+                -j
+            } else if j >= t as isize {
+                2 * (t as isize - 1) - j
+            } else {
+                j
+            };
             j as u32
         })
         .collect();

@@ -104,10 +104,8 @@ pub fn bundled_index_dir() -> Option<PathBuf> {
 fn bundled_index_paths() -> Vec<PathBuf> {
     let Some(dir) = bundled_index_dir() else { return Vec::new() };
     let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
-    let mut paths: Vec<PathBuf> = entries
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("json")))
-        .collect();
+    let mut paths: Vec<PathBuf> =
+        entries.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("json"))).collect();
     paths.sort();
     paths
 }
@@ -391,7 +389,10 @@ pub struct PendingIdentify {
 /// The clip to analyse: `item`/`items` (the first), the Project selection, or the first audio clip
 /// of the open sequence.
 fn target(s: &Session, p: &Value) -> Result<ItemId> {
-    crate::transcript::targets(s, p).into_iter().next().ok_or_else(|| bad("dubbing.identify", "no clip with audio: pass `item`, select a clip, or open a sequence"))
+    crate::transcript::targets(s, p)
+        .into_iter()
+        .next()
+        .ok_or_else(|| bad("dubbing.identify", "no clip with audio: pass `item`, select a clip, or open a sequence"))
 }
 
 /// `dubbing.identify {item?, cast?|credits?|link?, dub?, wait?}`.
@@ -506,7 +507,17 @@ fn marks(s: &Session, item: ItemId, a: &Analysis) -> Vec<Value> {
 }
 
 pub(crate) fn commands() -> Vec<CommandSpec> {
-    let spec = |id, label, params, run| CommandSpec { id, label, menu: &[], shortcut: None, params, enabled: always, run, journal: false, named: crate::commands::NamedKeys::NONE };
+    let spec = |id, label, params, run| CommandSpec {
+        id,
+        label,
+        menu: &[],
+        shortcut: None,
+        params,
+        enabled: always,
+        run,
+        journal: false,
+        named: crate::commands::NamedKeys::NONE,
+    };
     vec![
         spec("dubbing.voiceStatus", "Voice Identification Status", "{}", status),
         spec("dubbing.importIndex", "Import Voice Index", r#"{"path":str}"#, import_index),
@@ -514,7 +525,12 @@ pub(crate) fn commands() -> Vec<CommandSpec> {
         spec("dubbing.buildIndex", "Update Voice Index from the Wiki", r#"{"limit":n?,"refresh":bool?,"wait":bool?}"#, build_index),
         CommandSpec {
             journal: true,
-            ..spec("dubbing.identify", "Identify Dubbing Voices", r#"{"item":id?,"items":[id]?,"cast":[str]?,"credits":obj?,"link":str?,"dub":n?,"wait":bool?}"#, identify)
+            ..spec(
+                "dubbing.identify",
+                "Identify Dubbing Voices",
+                r#"{"item":id?,"items":[id]?,"cast":[str]?,"credits":obj?,"link":str?,"dub":n?,"wait":bool?}"#,
+                identify,
+            )
         },
     ]
 }

@@ -137,7 +137,10 @@ fn start_turn(app: &mut FilmcraftApp) {
         Ok(run) => app.assistant.run = Some(run),
         Err(e) => app.assistant.entries.push(crate::assistant::Entry {
             role: Role::Notice,
-            text: tlf!("Claude Code could not start ({error}). Install it from claude.com/claude-code and sign in once by running “claude” in a terminal.", error = e),
+            text: tlf!(
+                "Claude Code could not start ({error}). Install it from claude.com/claude-code and sign in once by running “claude” in a terminal.",
+                error = e
+            ),
         }),
     }
 }

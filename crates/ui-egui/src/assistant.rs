@@ -142,7 +142,8 @@ pub fn parse_line(line: &str) -> Vec<Event> {
             if let Some(id) = v.get("session_id").and_then(Value::as_str) {
                 out.push(Event::Session(id.to_string()));
             }
-            let failed = v.get("is_error").and_then(Value::as_bool).unwrap_or(false) || v.get("subtype").and_then(Value::as_str).is_some_and(|s| s != "success");
+            let failed =
+                v.get("is_error").and_then(Value::as_bool).unwrap_or(false) || v.get("subtype").and_then(Value::as_str).is_some_and(|s| s != "success");
             let error = failed.then(|| v.get("result").and_then(Value::as_str).map_or_else(|| line.trim().chars().take(300).collect(), str::to_string));
             out.push(Event::Done { error });
         }

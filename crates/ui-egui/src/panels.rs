@@ -2,6 +2,7 @@
 //! `crate::drag::DragPayload`.
 
 pub(crate) mod about;
+pub mod assistant;
 mod attributes_dialog;
 pub mod audio_fx_editor;
 pub mod caption_export;
@@ -12,6 +13,7 @@ pub mod clip_mismatch;
 pub mod color_dialogs;
 pub(crate) mod command_forms;
 pub mod dialogs;
+pub mod dubbing;
 pub mod effect_controls;
 pub mod effects;
 pub mod essential_sound;
@@ -49,8 +51,6 @@ pub mod motion_path;
 pub mod multicam;
 pub(crate) mod new_project;
 pub mod notes;
-pub mod assistant;
-pub mod dubbing;
 pub mod panel_state;
 pub mod presets;
 pub mod project;

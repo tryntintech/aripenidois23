@@ -39,14 +39,14 @@ pub mod media_browser;
 pub mod media_pool;
 
 use media_pool::OfflineChange;
+pub mod dubbing;
+pub mod dubbing_voice;
 #[cfg(not(target_arch = "wasm32"))]
 mod media_queue;
 pub mod media_watch;
 pub mod mixer;
 pub mod multicam;
 pub mod narration;
-pub mod dubbing;
-pub mod dubbing_voice;
 mod palette;
 pub mod panels;
 pub mod paste_media;

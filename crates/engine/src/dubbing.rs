@@ -76,7 +76,9 @@ fn roles<'a>(credits: &'a Credits, p: &Value, cmd: &str) -> Result<Vec<(&'a Role
 fn seconds_p(p: &Value, key: &str, default: f64, cmd: &str) -> Result<f64> {
     match p.get(key).filter(|v| !v.is_null()) {
         None => Ok(default),
-        Some(v) => v.as_f64().filter(|x| x.is_finite() && *x >= 0.0 && *x <= 86_400.0).ok_or_else(|| bad(cmd, format!("`{key}` must be seconds from 0 to 86400"))),
+        Some(v) => {
+            v.as_f64().filter(|x| x.is_finite() && *x >= 0.0 && *x <= 86_400.0).ok_or_else(|| bad(cmd, format!("`{key}` must be seconds from 0 to 86400")))
+        }
     }
 }
 
@@ -127,7 +129,17 @@ fn add_markers(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 pub(crate) fn commands() -> Vec<CommandSpec> {
-    let spec = |id, label, params, run| CommandSpec { id, label, menu: &[], shortcut: None, params, enabled: always, run, journal: true, named: crate::commands::NamedKeys::NONE };
+    let spec = |id, label, params, run| CommandSpec {
+        id,
+        label,
+        menu: &[],
+        shortcut: None,
+        params,
+        enabled: always,
+        run,
+        journal: true,
+        named: crate::commands::NamedKeys::NONE,
+    };
     vec![
         CommandSpec { journal: false, ..spec("dubbing.credits", "Get Dubbing Credits", r#"{"link":str}"#, credits_cmd) },
         spec(

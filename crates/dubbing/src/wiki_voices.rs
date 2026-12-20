@@ -97,7 +97,8 @@ pub fn file_urls(host: &str, files: &[String]) -> Result<Vec<(String, u64)>, Wik
             .map_err(|_| WikiError::BadAnswer)?;
         for p in v.pointer("/query/pages").and_then(Value::as_array).into_iter().flatten() {
             let info = p.pointer("/imageinfo/0");
-            if let (Some(url), Some(size)) = (info.and_then(|i| i.get("url")).and_then(Value::as_str), info.and_then(|i| i.get("size")).and_then(Value::as_u64)) {
+            if let (Some(url), Some(size)) = (info.and_then(|i| i.get("url")).and_then(Value::as_str), info.and_then(|i| i.get("size")).and_then(Value::as_u64))
+            {
                 out.push((url.to_string(), size));
             }
         }
@@ -125,7 +126,10 @@ pub fn demos(host: &str, page: &VoicePage, stop: &dyn Fn() -> bool) -> Result<(V
             failed += 1;
             continue;
         }
-        match crate::net::get_bytes(&url, MAX_FILE_BYTES).map_err(|e| e.to_string()).and_then(|b| crate::decode::decode_16k(b, &extension(&url)).map_err(|e| e.to_string())) {
+        match crate::net::get_bytes(&url, MAX_FILE_BYTES)
+            .map_err(|e| e.to_string())
+            .and_then(|b| crate::decode::decode_16k(b, &extension(&url)).map_err(|e| e.to_string()))
+        {
             Ok(pcm) => out.push(pcm),
             Err(_) => failed += 1,
         }

@@ -68,10 +68,7 @@ pub fn parse_link(link: &str) -> Result<(String, String), WikiError> {
 
 /// The API address that returns `title`'s HTML and categories.
 pub fn parse_url(host: &str, title: &str) -> String {
-    format!(
-        "https://{host}/api.php?action=parse&format=json&formatversion=2&redirects=1&prop=text%7Cdisplaytitle%7Ccategories&page={}",
-        percent_encode(title)
-    )
+    format!("https://{host}/api.php?action=parse&format=json&formatversion=2&redirects=1&prop=text%7Cdisplaytitle%7Ccategories&page={}", percent_encode(title))
 }
 
 /// The API address that suggests titles for `query`.

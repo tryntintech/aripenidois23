@@ -81,7 +81,9 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
     }
     voices(app, ui);
     let Some(credits) = app.dubbing.credits.clone() else {
-        Text::new(tl!("Find a work on the Dublagem Wiki to place its voice credits in the sequence: one caption or marker per role, naming the dub.")).shade(Shade::Muted).show(ui);
+        Text::new(tl!("Find a work on the Dublagem Wiki to place its voice credits in the sequence: one caption or marker per role, naming the dub."))
+            .shade(Shade::Muted)
+            .show(ui);
         return;
     };
 
@@ -121,7 +123,11 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
             for r in &d.cast {
                 let line = filmcraft_engine::dubbing::role_line(r);
                 let t = Text::new(line);
-                if r.unknown { t.shade(Shade::Muted).show(ui) } else { t.show(ui) };
+                if r.unknown {
+                    t.shade(Shade::Muted).show(ui)
+                } else {
+                    t.show(ui)
+                };
             }
             ui.add_space(8.0);
         }
@@ -181,7 +187,10 @@ fn voices(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
     let model = dv::model_installed();
     let index = !dv::index_sources().is_empty();
     if !model {
-        Text::new(tl!("Names the voices of the selected clip. It needs SpeechBrain's speaker model (83 MB, Apache-2.0), downloaded once from Hugging Face.")).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+        Text::new(tl!("Names the voices of the selected clip. It needs SpeechBrain's speaker model (83 MB, Apache-2.0), downloaded once from Hugging Face."))
+            .role(TypeRole::Caption)
+            .shade(Shade::Muted)
+            .show(ui);
     }
     let mut action = None;
     ui.horizontal(|ui| {

@@ -65,11 +65,7 @@ impl Dub {
     /// The caption the art carries: `1ª DUBLAGEM - DOUBLE SOUND (1997)`, or `DUBLAGEM - ÁLAMO`
     /// when the work has one dub.
     pub fn caption(&self, dubs: usize) -> String {
-        let who = if self.name.is_empty() || DUB_ORDINAL.as_ref().is_some_and(|r| r.is_match(&self.name)) {
-            self.studio.clone()
-        } else {
-            self.name.clone()
-        };
+        let who = if self.name.is_empty() || DUB_ORDINAL.as_ref().is_some_and(|r| r.is_match(&self.name)) { self.studio.clone() } else { self.name.clone() };
         let head = if dubs > 1 { format!("{}ª DUBLAGEM", self.number) } else { "DUBLAGEM".to_string() };
         if who.is_empty() { head } else { format!("{head} - {}", who.to_uppercase()) }
     }
@@ -105,7 +101,10 @@ static DUB_ORDINAL: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?i)
 static DUB_WORD: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?i)dublage|redublage|vers[aã]o|\bdub\b").ok());
 static ORDINAL: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"\d\s*[ªºa°]").ok());
 static GENERIC: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    Regex::new(r"(?i)(^|\s)(dublador(e?s|as?)?|dubladoras?|vozes?|voz|brasileir[ao]s?|elenco|atores|ator|atrizes|atriz|brasil|portugu[eê]s|pt|br)(\s|$|[(:\-–—])").ok()
+    Regex::new(
+        r"(?i)(^|\s)(dublador(e?s|as?)?|dubladoras?|vozes?|voz|brasileir[ao]s?|elenco|atores|ator|atrizes|atriz|brasil|portugu[eê]s|pt|br)(\s|$|[(:\-–—])",
+    )
+    .ok()
 });
 
 fn re(r: &LazyLock<Option<Regex>>, s: &str) -> bool {
@@ -195,8 +194,10 @@ fn tech_stages(root: ElementRef<'_>) -> Option<Vec<Stage>> {
         if !cols.iter().all(|j| sub.get(*j).copied().flatten().is_some_and(|c| c.th)) {
             continue;
         }
-        let mut out: Vec<Stage> =
-            cols.iter().map(|j| Stage { studios: sub[*j].map(|c| clean_name(&cell_text(&c))).into_iter().filter(|s| !s.is_empty()).collect(), ..Stage::default() }).collect();
+        let mut out: Vec<Stage> = cols
+            .iter()
+            .map(|j| Stage { studios: sub[*j].map(|c| clean_name(&cell_text(&c))).into_iter().filter(|s| !s.is_empty()).collect(), ..Stage::default() })
+            .collect();
         for row in g.iter().skip(hr + 2) {
             let Some(label) = row.iter().enumerate().find(|(j, c)| c.is_some_and(|c| c.th) && !cols.contains(j)).and_then(|(_, c)| *c) else { continue };
             let l = norm(&cell_text(&label));
@@ -227,7 +228,8 @@ fn tech_stages(root: ElementRef<'_>) -> Option<Vec<Stage>> {
 fn infobox_stages(root: ElementRef<'_>) -> Vec<Stage> {
     let mut stages: Vec<Stage> = Vec::new();
     for d in select(root, ".pi-data") {
-        let label = select(d, ".pi-data-label").first().map(|l| text(*l, CELL)).or_else(|| d.value().attr("data-source").map(str::to_string)).unwrap_or_default();
+        let label =
+            select(d, ".pi-data-label").first().map(|l| text(*l, CELL)).or_else(|| d.value().attr("data-source").map(str::to_string)).unwrap_or_default();
         let Some(value) = select(d, ".pi-data-value").first().copied() else { continue };
         let n = leading_ordinal(&label).unwrap_or(1).clamp(1, 32) as usize;
         let key = norm(&label);
@@ -267,7 +269,8 @@ fn tab_label(el: ElementRef<'_>) -> String {
     if t.is_empty()
         && let Some(parent) = panel.parent().and_then(ElementRef::wrap)
     {
-        let panels: Vec<_> = parent.children().filter_map(ElementRef::wrap).filter(|c| has_class(*c, "wds-tab__content") || has_class(*c, "tabber__panel")).collect();
+        let panels: Vec<_> =
+            parent.children().filter_map(ElementRef::wrap).filter(|c| has_class(*c, "wds-tab__content") || has_class(*c, "tabber__panel")).collect();
         let i = panels.iter().position(|p| p.id() == panel.id());
         let box_ = ancestors(parent).find(|a| has_class(*a, "tabber") || has_class(*a, "wds-tabber")).unwrap_or(parent);
         let labels = select(box_, ".wds-tabs__tab-label, .tabber__tab");
@@ -322,10 +325,12 @@ fn cast_groups(root: ElementRef<'_>) -> Vec<Row> {
 fn cast_table(root: ElementRef<'_>, table: ElementRef<'_>, g: &Grid<'_>, rows: &mut Vec<Row>) {
     let at = |r: usize, c: usize| g.get(r).and_then(|row| row.get(c)).copied().flatten();
     let width = g.iter().map(Vec::len).max().unwrap_or(0);
-    let found = g.iter().position(|row| row.iter().flatten().any(|c| {
-        let t = norm(&cell_text(c));
-        is_char(&t) || is_dub(&t)
-    }));
+    let found = g.iter().position(|row| {
+        row.iter().flatten().any(|c| {
+            let t = norm(&cell_text(c));
+            is_char(&t) || is_dub(&t)
+        })
+    });
     let (hr, char_col, dub_cols, aud_cols, ep_col, sea_col, headers) = if let Some(mut hr) = found {
         let mut headers: Vec<String> = (0..width).map(|c| at(hr, c).map(|c| cell_text(&c)).unwrap_or_default()).collect();
         let mut sub_t = headers.clone();
@@ -364,7 +369,23 @@ fn cast_table(root: ElementRef<'_>, table: ElementRef<'_>, g: &Grid<'_>, rows: &
         let char_col = match char_col {
             Some(c) => c,
             None => {
-                let data = ["data", "datas", "classificacao", "pais", "paises", "empresa", "servico", "servicos", "canal", "canais", "emissora", "formato", "midia", "estreia", "lancamento"];
+                let data = [
+                    "data",
+                    "datas",
+                    "classificacao",
+                    "pais",
+                    "paises",
+                    "empresa",
+                    "servico",
+                    "servicos",
+                    "canal",
+                    "canais",
+                    "emissora",
+                    "formato",
+                    "midia",
+                    "estreia",
+                    "lancamento",
+                ];
                 if headers.iter().any(|h| data.contains(&norm(h).as_str())) {
                     return;
                 }
@@ -372,7 +393,8 @@ fn cast_table(root: ElementRef<'_>, table: ElementRef<'_>, g: &Grid<'_>, rows: &
             }
         };
         let ep_col = headers.iter().position(|h| matches!(norm(h).trim_end_matches('.'), "episodio" | "episodios" | "ep" | "eps" | "capitulo" | "capitulos"));
-        let sea_col = headers.iter().position(|h| matches!(norm(h).trim_end_matches('.'), "temporada" | "temporadas" | "temp" | "temps" | "season" | "seasons"));
+        let sea_col =
+            headers.iter().position(|h| matches!(norm(h).trim_end_matches('.'), "temporada" | "temporadas" | "temp" | "temps" | "season" | "seasons"));
         if dub_cols.is_empty() {
             // no explicit voice column: the last column that isn't the original cast
             if let Some(c) = (0..headers.len()).rfind(|i| *i != char_col && !is_orig(&norm(&headers[*i])) && !aud_cols.contains(i)) {
@@ -547,7 +569,10 @@ fn assemble(rows: Vec<Row>, stages: &[Stage]) -> Vec<Dub> {
             let voices: Vec<Person> = people
                 .iter()
                 .enumerate()
-                .map(|(j, n)| Person { name: (*n).to_string(), page: pages.get(j).cloned().or_else(|| (people.len() == 1).then(|| pages.first().cloned()).flatten()) })
+                .map(|(j, n)| Person {
+                    name: (*n).to_string(),
+                    page: pages.get(j).cloned().or_else(|| (people.len() == 1).then(|| pages.first().cloned()).flatten()),
+                })
                 .collect();
             let unknown = voices.iter().all(|v| unknown_voice(&v.name));
             let dub = &mut dubs[di];

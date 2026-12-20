@@ -1,6 +1,7 @@
 > **aripenidois23** is a fork of [storytold/filmcraft](https://github.com/storytold/filmcraft) (base commit `c4e987c`) that adds:
 > - **Dubbing panel**: reads a work's Brazilian dubbing credits from the Dublagem Wiki and turns them into captions and markers (`dubbing.credits`, `dubbing.addCaptions`, `dubbing.addMarkers`).
 > - **Who Is Dubbing**: recognises the voice actors in a clip with an ECAPA-TDNN speaker model run natively in Rust (candle) and marks each stretch on the timeline (`dubbing.identify`). The installer ships voice indexes in `dubbing\`; "Update from the Wiki" builds them from the wiki's demos (`dubbing.buildIndex`).
+> - **Title templates**: 19 more original templates (titles, intros, lower thirds, captions, end screens), including a voice actor lower third and a rolling dubbing cast credit.
 > - **Stickers**: 24 animated stickers drawn in code (faces, hearts, comic bursts, speech bubbles, arrows, marks, a subscribe button) in Essential Graphics ▸ Browse ▸ Stickers; every colour and word is editable.
 > - **Assistant panel**: chat with Claude through the Claude Code CLI installed on your computer, which can drive FilmCraft's commands when Settings › AI Integrations allows it.
 >

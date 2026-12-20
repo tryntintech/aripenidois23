@@ -47,6 +47,7 @@ use crate::graphic_design::{GraphicMeta, LayerExtra, Pin, PinTarget, Roll, RollM
 use crate::keyframe::{Param, ParamValue};
 
 mod stickers;
+mod titles;
 
 pub const TEMPLATE_FORMAT: &str = "filmcraft.graphicsTemplate";
 pub const TEMPLATE_VERSION: u32 = 1;
@@ -486,7 +487,8 @@ fn builtin(
 }
 
 /// The built-in templates: original FilmCraft designs (lower thirds, titles, end credits,
-/// callouts, a ticker, and the animated stickers of [`stickers`]), defined here in code. Designed at 1920×1080 with the bundled Inter font.
+/// callouts, a ticker, the titles, intros, captions and end screens of [`titles`], and the animated
+/// stickers of [`stickers`]), defined here in code. Designed at 1920×1080 with the bundled Inter font.
 pub fn builtin_templates() -> Vec<GraphicsTemplate> {
     let mut v = Vec::new();
 
@@ -732,6 +734,7 @@ pub fn builtin_templates() -> Vec<GraphicsTemplate> {
         t.graphic.roll = Roll { mode: RollMode::CrawlLeft, start_off_screen: true, end_off_screen: true, ..Default::default() };
         v.push(t);
     }
+    v.extend(titles::templates());
     v.extend(stickers::templates());
     v
 }

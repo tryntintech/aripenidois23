@@ -101,7 +101,7 @@ pub fn bundled_index_dir() -> Option<PathBuf> {
 }
 
 /// Every `.json` in the bundled folder, sorted so the merge order does not depend on the disk.
-fn bundled_index_paths() -> Vec<PathBuf> {
+pub(crate) fn bundled_index_paths() -> Vec<PathBuf> {
     let Some(dir) = bundled_index_dir() else { return Vec::new() };
     let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
     let mut paths: Vec<PathBuf> =
@@ -260,6 +260,10 @@ mod build {
         filmcraft_dubbing::text::norm(name).to_lowercase()
     }
 
+    fn read(path: &Path) -> Option<File> {
+        std::fs::read_to_string(path).ok().and_then(|t| serde_json::from_str(&t).ok())
+    }
+
     fn save(path: &Path, f: &File) -> std::result::Result<(), String> {
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -276,10 +280,13 @@ mod build {
 
     pub(super) fn run(path: &Path, model: &Ecapa, limit: usize, refresh: bool, prog: &filmcraft_export::Progress) -> std::result::Result<String, String> {
         let stop = || prog.cancel.load(Ordering::Relaxed);
-        let mut file: File =
-            if refresh { File::default() } else { std::fs::read_to_string(path).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() };
+        let mut file: File = if refresh { File::default() } else { read(path).unwrap_or_default() };
         (file.versao, file.dim) = (1, voice::DIM);
-        let done: HashSet<String> = file.actors.iter().map(|a| key(&a.name)).chain(file.no_speech.iter().map(|t| key(t))).collect();
+        // The indexes that came with the app are read-only (beside the exe): the wiki file in the data
+        // folder only adds who they don't have, so a fresh install doesn't download every demo again.
+        let bundled: Vec<File> = if refresh { Vec::new() } else { super::bundled_index_paths().iter().filter_map(|p| read(p)).collect() };
+        let done: HashSet<String> =
+            std::iter::once(&file).chain(&bundled).flat_map(|f| f.actors.iter().map(|a| key(&a.name)).chain(f.no_speech.iter().map(|t| key(t)))).collect();
         status(prog, "Listing the wiki's voice actors".into());
         let pages = wv::voice_pages(DEFAULT_HOST, &stop).map_err(|e| e.to_string())?;
         let todo: Vec<_> = pages.iter().filter(|p| !done.contains(&key(&p.actor())) && !done.contains(&key(&p.title))).take(limit).collect();
@@ -309,9 +316,9 @@ mod build {
         }
         save(path, &file)?;
         if stop() {
-            return Err(format!("Cancelled; the voice index keeps {} voice actors ({added} new)", file.actors.len()));
+            return Err(format!("Cancelled; {added} voice actors added, {} in the updates from the wiki", file.actors.len()));
         }
-        Ok(format!("Voice index: {} voice actors ({added} new)", file.actors.len()))
+        Ok(format!("{added} voice actors added; {} in the updates from the wiki", file.actors.len()))
     }
 }
 
@@ -324,7 +331,10 @@ mod run {
     use filmcraft_dubbing::ecapa::Ecapa;
     use filmcraft_dubbing::voice;
 
-    use crate::transcript::{AudioSource, Channel, RangeError, read_audio};
+    use filmcraft_dubbing::decode;
+    use filmcraft_time::Tick;
+
+    use crate::transcript::{AudioSource, Channel, RangeError, read_audio_at};
 
     static MODEL: Mutex<Option<Arc<Ecapa>>> = Mutex::new(None);
 
@@ -345,6 +355,40 @@ mod run {
         pub starts: Vec<f64>,
     }
 
+    /// The media read at 48 kHz and brought to 16 kHz with the windowed-sinc filter the wiki demos
+    /// get, so the clip and the index hear the same band (a straight linear read lets everything
+    /// above 8 kHz fold into the speech band). Read in blocks so a long clip never holds 48 kHz
+    /// audio whole.
+    fn read_16k(source: &AudioSource, range: crate::TimeRange, stop: &dyn Fn() -> bool) -> std::result::Result<(Vec<f32>, Tick), String> {
+        const READ_RATE: u32 = 48_000;
+        const STEP: u32 = READ_RATE / voice::SAMPLE_RATE;
+        // 60 s per block, with 10 ms either side so the filter sees past the block's edges
+        const BLOCK: i64 = 60 * READ_RATE as i64;
+        const PAD: i64 = 480;
+        let why = |e: RangeError| match e {
+            RangeError::Read(why) => why,
+            RangeError::Speech(why) => why.to_string(),
+            RangeError::Stopped => "Cancelled".to_string(),
+        };
+        let rate = i64::from(READ_RATE);
+        let first = range.start.to_units_floor(rate).max(0);
+        let end = range.end().to_units_floor(rate).max(first);
+        let mut out: Vec<f32> = Vec::new();
+        let mut at = first;
+        while at < end {
+            let (from, to) = ((at - PAD).max(first), (at + BLOCK + PAD).min(end));
+            let block = crate::TimeRange::from_bounds(Tick::from_units(from, rate), Tick::from_units(to, rate));
+            let (pcm, got) = read_audio_at(source, block, Channel::Mix, READ_RATE, stop).map_err(why)?;
+            let pcm = decode::resample(&pcm, READ_RATE, voice::SAMPLE_RATE);
+            // the outputs from `at` on, at most one block's worth
+            let skip = usize::try_from((at - got.to_units_floor(rate)).max(0) / i64::from(STEP)).unwrap_or(0);
+            let keep = usize::try_from(BLOCK.min(end - at) / i64::from(STEP)).unwrap_or(0);
+            out.extend(pcm.iter().skip(skip).take(keep));
+            at += BLOCK;
+        }
+        Ok((out, Tick::from_units(first, rate)))
+    }
+
     pub(super) fn prints(
         source: &AudioSource,
         range: crate::TimeRange,
@@ -353,11 +397,7 @@ mod run {
     ) -> std::result::Result<Prints, String> {
         let stop = || prog.cancel.load(Ordering::Relaxed);
         *prog.status.lock().unwrap_or_else(PoisonError::into_inner) = "Reading the audio".into();
-        let (pcm, first) = read_audio(source, range, Channel::Mix, &stop).map_err(|e| match e {
-            RangeError::Read(why) => why,
-            RangeError::Speech(why) => why.to_string(),
-            RangeError::Stopped => "Cancelled".to_string(),
-        })?;
+        let (pcm, first) = read_16k(source, range, &stop)?;
         let windows = voice::windows(&pcm);
         prog.total.store(windows.len() as u64, Ordering::Relaxed);
         *prog.status.lock().unwrap_or_else(PoisonError::into_inner) = format!("Listening to {} windows", windows.len());

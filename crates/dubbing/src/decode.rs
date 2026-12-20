@@ -83,29 +83,75 @@ pub fn resample(x: &[f32], from: u32, to: u32) -> Vec<f32> {
     if from == to || from == 0 || to == 0 || x.is_empty() {
         return x.to_vec();
     }
-    let ratio = f64::from(from) / f64::from(to);
+    let (from64, to64) = (u64::from(from), u64::from(to));
     let cutoff = 0.95 * (f64::from(to) / f64::from(from)).min(1.0);
     // the kernel's half width in source samples
     let half = ZEROS / cutoff;
-    let n = ((x.len() as f64) / ratio).floor() as usize;
-    (0..n)
+    // Output k sits at source position k·from/to: whole part k·from div to, and one of to/g
+    // fractions. Rates like 48 000 → 16 000 have one fraction and 44 100 → 16 000 have 160, so
+    // each fraction's taps are worked out once.
+    let g = gcd(from64, to64);
+    let phases = to64 / g;
+    let kernels: Option<Vec<Kernel>> = (phases <= MAX_PHASES).then(|| (0..phases).map(|p| Kernel::new((p * g) as f64 / to64 as f64, half, cutoff)).collect());
+    let n = (x.len() as u64 * to64 / from64) as usize;
+    let last = x.len() as i64 - 1;
+    (0..n as u64)
         .map(|k| {
-            let centre = k as f64 * ratio;
-            let first = (centre - half).ceil().max(0.0) as usize;
-            let last = ((centre + half).floor() as usize).min(x.len() - 1);
+            let whole = (k * from64 / to64) as i64;
+            let rem = k * from64 % to64;
+            let fresh;
+            let kern = match &kernels {
+                Some(ks) => &ks[(rem / g) as usize],
+                None => {
+                    fresh = Kernel::new(rem as f64 / to64 as f64, half, cutoff);
+                    &fresh
+                }
+            };
             let (mut acc, mut norm) = (0.0f64, 0.0f64);
-            for (i, s) in x.iter().enumerate().take(last + 1).skip(first) {
-                let d = i as f64 - centre;
-                let w = 0.5 + 0.5 * (std::f64::consts::PI * d / half).cos();
-                let a = std::f64::consts::PI * cutoff * d;
-                let sinc = if a.abs() < 1e-9 { 1.0 } else { a.sin() / a };
-                let h = cutoff * sinc * w;
-                acc += h * f64::from(*s);
-                norm += h;
+            for (j, h) in kern.taps.iter().enumerate() {
+                let i = whole + kern.first + j as i64;
+                if (0..=last).contains(&i) {
+                    acc += h * f64::from(x[i as usize]);
+                    norm += h;
+                }
             }
+            // the sum of the taps that fall inside the signal: unity gain at the edges too
             if norm.abs() > 1e-12 { (acc / norm) as f32 } else { 0.0 }
         })
         .collect()
+}
+
+/// Above this many fractions the taps are worked out per output sample instead of kept.
+const MAX_PHASES: u64 = 4096;
+
+/// The taps for one fractional offset: source sample `whole + first + j` gets `taps[j]`.
+struct Kernel {
+    first: i64,
+    taps: Vec<f64>,
+}
+
+impl Kernel {
+    fn new(frac: f64, half: f64, cutoff: f64) -> Self {
+        let first = (frac - half).ceil() as i64;
+        let end = (frac + half).floor() as i64;
+        let taps = (first..=end)
+            .map(|j| {
+                let d = j as f64 - frac;
+                let w = 0.5 + 0.5 * (std::f64::consts::PI * d / half).cos();
+                let a = std::f64::consts::PI * cutoff * d;
+                let sinc = if a.abs() < 1e-9 { 1.0 } else { a.sin() / a };
+                cutoff * sinc * w
+            })
+            .collect();
+        Kernel { first, taps }
+    }
+}
+
+fn gcd(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a
 }
 
 #[cfg(test)]

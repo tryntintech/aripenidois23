@@ -442,9 +442,19 @@ fn no_such_channel(name: &str, n: usize) -> String {
 /// Mono 16 kHz audio of `channel` over the media range `range` of a checked source, read in
 /// pieces, and the media time of its first sample. `Err` when a read fails or was deferred.
 pub(crate) fn read_audio(a: &AudioSource, range: TimeRange, channel: Channel, stop: &dyn Fn() -> bool) -> std::result::Result<(Vec<f32>, Tick), RangeError> {
+    read_audio_at(a, range, channel, asr::SAMPLE_RATE, stop)
+}
+
+/// [`read_audio`] at `sr` Hz.
+pub(crate) fn read_audio_at(
+    a: &AudioSource,
+    range: TimeRange,
+    channel: Channel,
+    sr: u32,
+    stop: &dyn Fn() -> bool,
+) -> std::result::Result<(Vec<f32>, Tick), RangeError> {
     let AudioSource { name, src, chunk, .. } = a;
     let chunk = *chunk;
-    let sr = asr::SAMPLE_RATE;
     let rate = i64::from(sr);
     let first = range.start.to_units_floor(rate).max(0);
     let end = range.end().to_units_floor(rate).max(first);

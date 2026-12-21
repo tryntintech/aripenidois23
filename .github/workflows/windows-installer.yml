@@ -1,5 +1,5 @@
 # Builds the Windows installer (MSI) and the portable ZIP of this fork.
-# Every push to main leaves both as a run artifact; a v* tag also publishes them as a release.
+# Every push to main publishes both as a release (v<version>-dublagem.<run>), the newest marked latest.
 name: Windows installer
 
 on:
@@ -39,10 +39,31 @@ jobs:
             dist/*.msi
             dist/*.zip
           if-no-files-found: error
+      - name: Name the release
+        id: name
+        shell: pwsh
+        run: |
+          $inPkg = $false
+          foreach ($line in Get-Content -LiteralPath 'Cargo.toml') {
+            if ($line -match '^\s*\[') { $inPkg = ($line.Trim() -eq '[workspace.package]'); continue }
+            if ($inPkg -and $line -match '^\s*version\s*=\s*"([^"]+)"') { $v = $Matches[1]; break }
+          }
+          "tag=v$v-dublagem.$env:GITHUB_RUN_NUMBER" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.name.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: FilmCraft (dublagem) ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.name.outputs.tag }}
+          make_latest: true
+          body: |
+            Instalador para Windows (x64) do FilmCraft com as ferramentas de dublagem, o assistente Claude, adesivos e modelos de título.
+
+            - **filmcraft-…-windows-x64.msi**: instalador.
+            - **filmcraft-…-windows-x64-portable.zip**: versão portátil; descompacte e abra `filmcraft.exe`.
+
+            Sem assinatura digital: na primeira vez, o Windows mostra "O Windows protegeu o computador"; clique em **Mais informações → Executar assim mesmo**.
           files: |
             dist/*.msi
             dist/*.zip
